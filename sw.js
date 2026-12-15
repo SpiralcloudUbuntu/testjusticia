@@ -1,6 +1,6 @@
 /* sw.js — Service Worker: cache-first para los assets de la app.
    Sube CACHE_NAME en CADA deploy (incluidos reverts). */
-const CACHE_NAME = 'testjusticia-v27';
+const CACHE_NAME = 'testjusticia-v28';
 
 const ASSETS = [
   './',
@@ -14,8 +14,6 @@ const ASSETS = [
   './vendor/tesseract/tesseract.min.js',
   './vendor/tesseract/worker.min.js',
   './manifest.json',
-  './datos/examenes.js',
-  './datos/casos.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

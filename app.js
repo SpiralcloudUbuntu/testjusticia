@@ -6,7 +6,7 @@
 const UMBRAL_MUY_FALLADAS = 3;
 
 /* Version visible en Ajustes. Subir junto con CACHE_NAME de sw.js. */
-const APP_VERSION = 'v27';
+const APP_VERSION = 'v28';
 
 const AJUSTES_DEF = {
   testN: 25,
