@@ -918,6 +918,21 @@ body.dark .vf.bl.on{background:#78350f}
 .vo-op.mal{border-color:#dc2626;background:#fee2e2}
 body.dark .vo-op.ok{background:#14532d}
 body.dark .vo-op.mal{background:#7f1d1d}
+
+/* ===================== MARCA DE AGUA: LADY JUSTICE (v29) ===================== */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:url("img/lady-justice.webp");
+  background-repeat:no-repeat;background-position:right bottom;
+  background-size:auto min(94vh,1000px);
+  opacity:.10;transition:opacity .25s;
+}
+body.dark::before{opacity:.11}
+@media (max-width:600px){
+  body::before{background-position:center bottom;background-size:auto 80vh;opacity:.08}
+  body.dark::before{opacity:.09}
+}
+
 .vo-op .letra{font-weight:900;text-transform:uppercase}
 .vo-op .texto{flex:1}
 .vo-tu{font-size:.66rem;font-weight:800;text-transform:uppercase;color:#991b1b;white-space:nowrap}
