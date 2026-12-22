@@ -6,7 +6,7 @@
 const UMBRAL_MUY_FALLADAS = 3;
 
 /* Version visible en Ajustes. Subir junto con CACHE_NAME de sw.js. */
-const APP_VERSION = 'v31';
+const APP_VERSION = 'v32';
 
 const AJUSTES_DEF = {
   testN: 25,
@@ -1643,7 +1643,7 @@ const App = {
       titulo: modo === 'oficial' ? (this.exTitulo || 'Examen oficial')
         : (modo === 'config' ? 'Test personalizado' : ''),
       examenId: modo === 'oficial' ? (this.exId || null) : null,
-      preguntas: lista.map((p) => ({ n: p.n, _banco: p._banco || this.banco.id, ejercicio: p.ejercicio || 1, enunciado: p.enunciado, opciones: p.opciones, correcta: p.correcta, reserva: !!p.reserva, fuente: this.fuenteDe(p), justificacion: p.justificacion || '', base: p.base || '' })),
+      preguntas: lista.map((p) => ({ n: p.n, _banco: p._banco || this.banco.id, ejercicio: p.ejercicio || 1, bloque: p.bloque || '', enunciado: p.enunciado, opciones: p.opciones, correcta: p.correcta, reserva: !!p.reserva, fuente: this.fuenteDe(p), justificacion: p.justificacion || '', base: p.base || '' })),
       respuestas: {},
       corregidas: {},
       contadas: {},
@@ -2463,6 +2463,7 @@ const App = {
         n: p.n,
         _banco: p._banco || (this.banco ? this.banco.id : ''),
         ejercicio: p.ejercicio || 1,
+        bloque: p.bloque || '',
         enunciado: p.enunciado,
         opciones: p.opciones,
         correcta: p.correcta,
@@ -3864,6 +3865,7 @@ const App = {
       fuente: p.fuente || 'oficial',
       justificacion: p.justificacion || '',
       base: p.base || '',
+      bloque: p.bloque || '',
       alta: new Date().toISOString(),
       origen: origen || 'manual',
       racha: 0,
@@ -4131,6 +4133,7 @@ const App = {
       n: m.n,
       _banco: m.banco,
       ejercicio: 1,
+      bloque: m.bloque || '',
       enunciado: m.enunciado,
       opciones: m.opciones,
       correcta: m.correcta,

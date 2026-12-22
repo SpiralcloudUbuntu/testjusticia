@@ -1,6 +1,6 @@
 /* sw.js — Service Worker: cache-first para los assets de la app.
    Sube CACHE_NAME en CADA deploy (incluidos reverts). */
-const CACHE_NAME = 'testjusticia-v31';
+const CACHE_NAME = 'testjusticia-v32';
 
 const ASSETS = [
   './',
