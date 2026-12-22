@@ -6,7 +6,7 @@
 const UMBRAL_MUY_FALLADAS = 3;
 
 /* Version visible en Ajustes. Subir junto con CACHE_NAME de sw.js. */
-const APP_VERSION = 'v29';
+const APP_VERSION = 'v30';
 
 const AJUSTES_DEF = {
   testN: 25,
@@ -301,6 +301,21 @@ const App = {
     document.getElementById('btn-guardar-pdf').addEventListener('click', () => this.guardarBancoPDF());
     document.getElementById('btn-cerrar-pdf').addEventListener('click', () => this.cerrarModalPDF());
     document.getElementById('btn-cancelar-pdf').addEventListener('click', () => this.cerrarModalPDF());
+    const pbl = document.getElementById('pdf-bloque');
+    if (pbl) pbl.addEventListener('change', () => {
+      const w = document.getElementById('pdf-caso-wrap');
+      if (w && pbl.value === 'caso') w.classList.remove('hidden');
+    });
+    const mc = document.getElementById('modal-caso');
+    if (mc) {
+      mc.addEventListener('click', (e) => { if (e.target.id === 'modal-caso') this.cerrarCasoBanco(); });
+      const c1 = document.getElementById('btn-cerrar-caso');
+      if (c1) c1.addEventListener('click', () => this.cerrarCasoBanco());
+      const c2 = document.getElementById('btn-cancelar-caso');
+      if (c2) c2.addEventListener('click', () => this.cerrarCasoBanco());
+      const c3 = document.getElementById('btn-guardar-caso');
+      if (c3) c3.addEventListener('click', () => this.guardarCasoBanco());
+    }
     document.getElementById('btn-actualizar').addEventListener('click', () => this.actualizarApp());
     document.getElementById('set-cuenta').addEventListener('change', (e) => this.cambiarCuenta(e.target.value));
     document.getElementById('inicio-empezar-falladas').addEventListener('click', () => this.empezarFalladasInicio());
@@ -341,6 +356,8 @@ const App = {
       gl.addEventListener('click', (e) => {
         const b = e.target.closest && e.target.closest('.ges-guardar');
         if (b) this.guardarDesdeItem(b.closest('.ges-item'));
+        const bc = e.target.closest && e.target.closest('.ges-caso');
+        if (bc) this.abrirCasoBanco(bc.dataset.caso);
       });
     }
     this.$$('#ges-bloque [data-bloque]').forEach((b) => b.addEventListener('click', () => {
@@ -1680,6 +1697,11 @@ const App = {
     if (!id) return '';
     // El supuesto solo se muestra en las preguntas del 2º ejercicio
     if (this.bloqueDe(p) !== 'caso') return '';
+    // El supuesto viaja DENTRO del banco (banco.caso): lo guarda el importador
+    // o se edita desde Gestion. window.CASOS queda como resto de los oficiales.
+    const b = (this.bancos || []).find((x) => x.id === id) ||
+              (this.dget('bancos', []) || []).find((x) => x.id === id);
+    if (b && b.caso) return b.caso;
     const m = (typeof window !== 'undefined' && window.CASOS) || {};
     return m[id] || '';
   },
@@ -3193,6 +3215,11 @@ const App = {
           leyInput +
           '<button class="ges-guardar" type="button">Guardar</button>' +
         '</div>' +
+        (this.bloqueDe(p) === 'caso'
+          ? '<div class="ges-caso-fila"><button class="btn-sec ges-caso" type="button" data-caso="' +
+            this.esc(banco) + '">Supuesto de hecho del caso' +
+            (this.casoDe(p) ? ' ✓' : ' — falta') + '</button></div>'
+          : '') +
       '</div>';
     }).join('');
 
@@ -3207,6 +3234,43 @@ const App = {
 
     const mas = document.getElementById('ges-mas');
     if (mas) mas.classList.toggle('hidden', lista.length <= f.limite);
+  },
+
+  /* ===== supuesto de hecho de un banco (caso practico) ===== */
+
+  abrirCasoBanco(bancoId) {
+    const b = (this.bancos || []).find((x) => x.id === bancoId) ||
+              (this.dget('bancos', []) || []).find((x) => x.id === bancoId);
+    if (!b) { this.toast('No encuentro ese test'); return; }
+    this._casoBanco = bancoId;
+    const t = document.getElementById('caso-tit');
+    if (t) t.textContent = b.titulo || bancoId;
+    const a = document.getElementById('caso-area');
+    if (a) a.value = b.caso || '';
+    document.getElementById('modal-caso').classList.remove('hidden');
+  },
+
+  cerrarCasoBanco() {
+    document.getElementById('modal-caso').classList.add('hidden');
+    this._casoBanco = null;
+  },
+
+  guardarCasoBanco() {
+    const id = this._casoBanco;
+    if (!id) return;
+    const txt = (document.getElementById('caso-area').value || '').trim();
+    const imp = this.dget('bancos', []) || [];
+    const b = imp.find((x) => x.id === id);
+    if (!b) { this.toast('No encuentro ese test'); return; }
+    if (txt) b.caso = txt; else delete b.caso;
+    this.dset('bancos', imp);
+    const base = Array.isArray(window.BANCOS) ? window.BANCOS : [];
+    this.bancos = base.concat(imp);
+    this.cerrarCasoBanco();
+    this.pintarGestion();
+    this.pushSync();
+    this.toast(txt ? 'Supuesto guardado' : 'Supuesto borrado');
+    if (this.sesion) this.pintarPregunta();
   },
 
   guardarDesdeItem(item) {
@@ -3381,6 +3445,7 @@ const App = {
 
     const reNum = /(?:^|\n) *[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{0,3}[.,]? *(\d{1,3})\s*[\.\)\-–—]+\s+/g;
     const out = [];
+    this._pdfPreambulo = '';
 
     grupos.forEach((g, k) => {
       const letras = ['a', 'b', 'c', 'd'].filter((l) => g[l]);
@@ -3398,6 +3463,7 @@ const App = {
         iniEnun = mn.index;
         num = mn[1];
       }
+      if (k === 0) this._pdfPreambulo = t.slice(0, iniEnun).trim();
       let enunciado = t.slice(iniEnun, g.a.pos).trim();
       enunciado = enunciado.replace(/^[^\n]*?\d{1,3}\s*[\.\)\-–—]+\s*/, '').trim();
       if (enunciado.length < 10) return;
@@ -3624,6 +3690,17 @@ const App = {
         ? '<br><span style="color:#b45309">Marca la correcta en las que falten o no se guardarán.</span>'
         : '');
 
+    /* Supuesto de hecho: se ofrece si el bloque es caso pratico o si el texto
+       previo a la primera pregunta es largo (es el relato del caso). */
+    const wrapCaso = document.getElementById('pdf-caso-wrap');
+    const areaCaso = document.getElementById('pdf-caso');
+    const esCaso = (document.getElementById('pdf-bloque').value === 'caso');
+    const pre = (this._pdfPreambulo || '').trim();
+    if (wrapCaso) {
+      wrapCaso.classList.toggle('hidden', !(esCaso || pre.length >= 150));
+      if (areaCaso && !areaCaso.value.trim() && pre.length >= 150) areaCaso.value = pre;
+    }
+
     const el = document.getElementById('pdf-lista');
     el.innerHTML = preguntas.map((p, i) => {
       const ops = ['a', 'b', 'c', 'd'].filter((l) => p.opciones[l]).map((l) =>
@@ -3698,6 +3775,8 @@ const App = {
         base: ''
       }))
     };
+    const casoTxt = ((document.getElementById('pdf-caso') || {}).value || '').trim();
+    if (casoTxt) banco.caso = casoTxt;
     const imp = this.dget('bancos', []) || [];
     const idx = imp.findIndex((b) => b.id === banco.id);
     if (idx >= 0) imp[idx] = banco; else imp.push(banco);

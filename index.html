@@ -788,10 +788,42 @@
         </select>
       </label>
       <div id="pdf-resumen" class="card-meta"></div>
+
+      <div id="pdf-caso-wrap" class="hidden">
+        <label class="campo">
+          <span>Supuesto de hecho del caso</span>
+          <textarea id="pdf-caso" class="area-texto" rows="6"
+            placeholder="Si el PDF no lo ha detectado, pega aquí el relato del caso práctico…"></textarea>
+        </label>
+        <div class="cfg-nota">Se muestra encima de cada pregunta de este test. Puedes corregirlo aquí o luego en Gestión.</div>
+      </div>
+
       <div id="pdf-lista" class="pdf-lista"></div>
       <div class="modal-acciones">
         <button id="btn-guardar-pdf" class="btn-pri" type="button" disabled>Guardar preguntas</button>
         <button id="btn-cancelar-pdf" class="btn-sec" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: editar el supuesto de hecho de un banco de caso practico -->
+<div id="modal-caso" class="modal hidden">
+  <div class="modal-caja">
+    <div class="modal-cab">
+      <span>Supuesto de hecho</span>
+      <button id="btn-cerrar-caso" class="icon-btn" type="button">Cerrar</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="card-meta" id="caso-tit">—</div>
+      <label class="campo">
+        <span>Relato del caso</span>
+        <textarea id="caso-area" class="area-texto" rows="12"
+          placeholder="Pega aquí el supuesto de hecho tal y como viene en el PDF…"></textarea>
+      </label>
+      <div class="modal-acciones">
+        <button id="btn-guardar-caso" class="btn-pri" type="button">Guardar</button>
+        <button id="btn-cancelar-caso" class="btn-sec" type="button">Cancelar</button>
       </div>
     </div>
   </div>
