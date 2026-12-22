@@ -6,7 +6,7 @@
 const UMBRAL_MUY_FALLADAS = 3;
 
 /* Version visible en Ajustes. Subir junto con CACHE_NAME de sw.js. */
-const APP_VERSION = 'v30';
+const APP_VERSION = 'v31';
 
 const AJUSTES_DEF = {
   testN: 25,
@@ -434,6 +434,8 @@ const App = {
     if (cfV) cfV.addEventListener('click', () => this.vistaTest('portada'));
     this.$$('#comp-fuente [data-comp-fuente]').forEach((b) =>
       b.addEventListener('click', () => { this._compFuente = b.dataset.compFuente; this.pintarCompletos(); }));
+    this.$$('#comp-bloque [data-comp-bloque]').forEach((b) =>
+      b.addEventListener('click', () => { this._compBloque = b.dataset.compBloque; this.pintarCompletos(); }));
 
     this.$$('[data-of-filtro]').forEach((b) => {
       b.addEventListener('click', () => this.setFiltroOficiales(b.dataset.ofFiltro));
@@ -1008,6 +1010,16 @@ const App = {
   },
 
   /* Exámenes completos, separados de los configurables. */
+  /* Bloque de un banco entero: su campo o lo que diga el titulo. */
+  bloqueBanco(b) {
+    if (!b) return 'test';
+    if (b.bloque) return b.bloque;
+    const t = ((b.examen || '') + ' ' + (b.titulo || '')).toLowerCase();
+    if (/caso|supuesto|pr[aá]ctico/.test(t)) return 'caso';
+    if (/word|excel|inform[aá]tica|ofim[aá]tica/.test(t)) return 'informatica';
+    return 'test';
+  },
+
   pintarCompletos() {
     const el = document.getElementById('comp-lista');
     if (!el) return;
@@ -1015,15 +1027,23 @@ const App = {
     this.$$('#comp-fuente [data-comp-fuente]').forEach((b) =>
       b.classList.toggle('on', b.dataset.compFuente === fuente));
 
+    const bloque = this._compBloque || 'todos';
+    this.$$('#comp-bloque [data-comp-bloque]').forEach((b) =>
+      b.classList.toggle('on', b.dataset.compBloque === bloque));
+
     const exs = this.examenes().filter((x) => {
       const b = (this.bancos || []).find((bb) => bb.id === x.banco);
       const f = (b && b.fuente) ? b.fuente : 'oficial';
-      return f === fuente;
+      if (f !== fuente) return false;
+      if (bloque !== 'todos' && this.bloqueBanco(b) !== bloque) return false;
+      return true;
     });
 
     if (!exs.length) {
-      el.innerHTML = '<div class="mem-vacio">No hay exámenes de esa fuente todavía.' +
-        (fuente === 'preparador' ? '<br>Importa un PDF desde Ajustes para añadir los de Daniel Dorta.' : '') +
+      el.innerHTML = '<div class="mem-vacio">' +
+        (bloque !== 'todos' ? 'No hay exámenes de ese bloque.' : 'No hay exámenes de esa fuente todavía.') +
+        (bloque === 'todos' && fuente === 'preparador'
+          ? '<br>Importa un PDF desde Ajustes para añadir los de Daniel Dorta.' : '') +
         '</div>';
       return;
     }
